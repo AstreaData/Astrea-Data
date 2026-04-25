@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Astrea Data 🌌</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://apis.google.com/js/api.js"></script>
+<script src="https://accounts.google.com/gsi/client"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#020818;
+  --card:#071428;
+  --card2:#0a1f3d;
+  --border:rgba(0,149,255,0.2);
+  --accent:#0095ff;
+  --accent-l:#4db8ff;
+  --accent-glow:rgba(0,149,255,0.25);
+  --text:#f0f8ff;
+  --muted:#7bafd4;
+  --hint:#4a7a9b;
+  --success:#10b981;
+  --danger:#f43f5e;
+  --star:rgba(255,255,255,0.7);
+}
+body{
+  background:var(--bg);
+  font-family:'DM Sans',sans-serif;
+  color:var(--text);
+  min-height:100vh;
+  overflow-x:hidden;
+  background-image:
+    radial-gradient(ellipse at 20% 50%, rgba(0,80,160,0.15) 0%, transparent 60%),
+    radial-gradient(ellipse at 80% 20%, rgba(0,149,255,0.1) 0%, transparent 50%),
+    radial-gradient(ellipse at 60% 80%, rgba(0,40,120,0.2) 0%, transparent 50%);
+}
+.stars{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;}
+.star{position:absolute;background:white;border-radius:50%;animation:twinkle var(--d,3s) ease-in-out infinite var(--delay,0s);}
+@keyframes twinkle{0%,100%{opacity:0.2;transform:scale(1);}50%{opacity:1;transform:scale(1.3);}}
+#login-screen{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:40px 24px;text-align:center;position:relative;z-index:1;}
+.galaxy-logo{font-size:64px;margin-bottom:4px;animation:float 4s ease-in-out infinite;}
+@keyframes float{0%,100%{transform:translateY(0);}50%{transform:translateY(-10px);}}
+.brand-name{font-family:'Sora',sans-serif;font-size:36px;font-weight:700;background:linear-gradient(135deg,#fff 0%,var(--accent-l) 50%,var(--accent) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;letter-spacing:-0.5px;margin-bottom:4px;}
+.brand-sub{font-size:13px;color:var(--muted);letter-spacing:0.15em;text-transform:uppercase;margin-bottom:40px;}
+.login-card{background:rgba(7,20,40,0.85);border:1px solid var(--border);border-radius:24px;padding:32px 24px;width:100%;max-width:340px;backdrop-filter:blur(20px);box-shadow:0 0 40px rgba(0,149,255,0.1);}
+.login-title{font-family:'Sora',sans-serif;font-size:18px;font-weight:600;margin-bottom:8px;}
+.login-sub{font-size:13px;color:var(--muted);margin-bottom:24px;line-height:1.6;}
+.google-btn{width:100%;background:white;color:#1f1f1f;border:none;border-radius:12px;padding:14px 20px;font-size:15px;font-weight:500;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;font-family:'DM Sans',sans-serif;transition:all 0.2s;}
+.google-btn:hover{background:#f0f8ff;transform:scale(1.02);box-shadow:0 4px 20px rgba(0,149,255,0.3);}
+.privacy-note{font-size:11px;color:var(--hint);margin-top:16px;line-height:1.6;}
+.glow-ring{position:absolute;width:300px;height:300px;border-radius:50%;border:1px solid rgba(0,149,255,0.15);box-shadow:0 0 60px rgba(0,149,255,0.08);animation:pulse-ring 4s ease-in-out infinite;pointer-events:none;}
+@keyframes pulse-ring{0%,100%{transform:scale(1);opacity:0.5;}50%{transform:scale(1.05);opacity:1;}}
+#app-screen{display:none;flex-direction:column;min-height:100vh;padding-bottom:70px;position:relative;z-index:1;}
+.top-bar{padding:16px 20px 10px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:rgba(2,8,24,0.92);backdrop-filter:blur(20px);z-index:10;border-bottom:1px solid rgba(0,149,255,0.1);}
+.app-title{font-family:'Sora',sans-serif;font-size:20px;font-weight:700;}
+.app-title .astrea{background:linear-gradient(135deg,#fff,var(--accent-l));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.app-title .data{color:var(--accent);}
+.avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--accent),#0050a0);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;font-family:'Sora',sans-serif;color:white;cursor:pointer;overflow:hidden;border:1.5px solid rgba(0,149,255,0.4);}
+.avatar img{width:100%;height:100%;object-fit:cover;}
+.storage-card{margin:16px 16px 0;background:linear-gradient(135deg,rgba(0,80,160,0.3),rgba(0,149,255,0.1));border:1px solid var(--border);border-radius:18px;padding:16px 18px;position:relative;overflow:hidden;}
+.storage-card::before{content:'🌌';position:absolute;right:-10px;top:-10px;font-size:80px;opacity:0.06;}
+.storage-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+.storage-label{font-size:11px;color:var(--muted);font-family:'Sora',sans-serif;letter-spacing:0.06em;text-transform:uppercase;}
+.storage-amount{font-size:12px;color:var(--accent-l);font-weight:600;}
+.storage-bar{height:5px;background:rgba(255,255,255,0.08);border-radius:99px;overflow:hidden;margin-bottom:8px;}
+.storage-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent-l),#fff);border-radius:99px;transition:width 1.2s cubic-bezier(.4,0,.2,1);box-shadow:0 0 8px var(--accent-glow);}
+.storage-types{display:flex;gap:12px;flex-wrap:wrap;}
+.stype{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--muted);}
+.stype-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.section-title{padding:20px 20px 10px;font-size:11px;font-weight:500;color:var(--muted);font-family:'Sora',sans-serif;letter-spacing:0.06em;text-transform:uppercase;}
+.quick-actions{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;padding:0 16px;}
+.qa-btn{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px;cursor:pointer;display:flex;align-items:center;gap:10px;transition:all 0.2s;color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;text-align:left;}
+.qa-btn:hover{border-color:var(--accent);background:rgba(0,149,255,0.1);box-shadow:0 0 20px rgba(0,149,255,0.1);}
+.qa-btn:active{transform:scale(0.97);}
+.qa-icon{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.files-list{padding:0 16px;display:flex;flex-direction:column;gap:8px;margin-bottom:16px;}
+.file-item{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:all 0.2s;}
+.file-item:hover{border-color:rgba(0,149,255,0.5);background:rgba(0,149,255,0.05);}
+.file-icon-box{width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;}
+.file-details{flex:1;min-width:0;}
+.file-name{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.file-meta{font-size:11px;color:var(--hint);margin-top:2px;}
+.file-action{font-size:18px;color:var(--hint);cursor:pointer;padding:4px;}
+.upload-zone{margin:16px;border:2px dashed rgba(0,149,255,0.3);border-radius:18px;padding:32px 20px;text-align:center;cursor:pointer;transition:all 0.2s;position:relative;background:rgba(0,149,255,0.03);}
+.upload-zone:hover{border-color:var(--accent);background:rgba(0,149,255,0.08);box-shadow:0 0 30px rgba(0,149,255,0.1);}
+.upload-zone input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
+.upload-icon{font-size:40px;margin-bottom:10px;animation:float 3s ease-in-out infinite;}
+.upload-text{font-size:14px;font-weight:500;color:var(--accent-l);margin-bottom:4px;font-family:'Sora',sans-serif;}
+.upload-sub{font-size:12px;color:var(--muted);}
+.upload-progress{margin:0 16px 16px;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;display:none;}
+.progress-bar{height:4px;background:rgba(255,255,255,0.08);border-radius:99px;overflow:hidden;margin-top:8px;}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent-l));border-radius:99px;width:0%;transition:width 0.3s;box-shadow:0 0 8px var(--accent-glow);}
+.empty-state{text-align:center;padding:40px 20px;color:var(--muted);}
+.empty-icon{font-size:48px;margin-bottom:12px;}
+.empty-text{font-size:14px;line-height:1.6;}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:rgba(2,8,24,0.97);backdrop-filter:blur(20px);border-top:1px solid rgba(0,149,255,0.15);display:flex;padding:8px 0 20px;z-index:20;}
+.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:6px 0;font-size:10px;color:var(--hint);font-family:'Sora',sans-serif;transition:color 0.2s;}
+.nav-item.active{color:var(--accent-l);}
+.nav-icon{font-size:22px;line-height:1;}
+.tab-content{display:none;}
+.tab-content.active{display:block;}
+.search-bar{margin:12px 16px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px 14px;display:flex;align-items:center;gap:10px;color:var(--hint);font-size:13px;}
+.search-bar input{background:none;border:none;outline:none;color:var(--text);font-size:13px;flex:1;font-family:'DM Sans',sans-serif;}
+.toast{position:fixed;top:20px;left:50%;transform:translateX(-50%);background:var(--card2);border:1px solid var(--accent);border-radius:12px;padding:12px 20px;font-size:13px;z-index:100;opacity:0;transition:opacity 0.3s;pointer-events:none;white-space:nowrap;box-shadow:0 0 20px var(--accent-glow);}
+.toast.show{opacity:1;}
+.logout-btn{margin:16px;background:rgba(244,63,94,0.1);border:1px solid rgba(244,63,94,0.2);border-radius:12px;padding:12px;color:#f43f5e;font-size:13px;cursor:pointer;width:calc(100% - 32px);font-family:'DM Sans',sans-serif;transition:all 0.2s;}
+.logout-btn:hover{background:rgba(244,63,94,0.2);}
+.loading{text-align:center;padding:40px;color:var(--muted);font-size:13px;}
+.profile-pic{width:90px;height:90px;border-radius:50%;background:linear-gradient(135deg,var(--accent),#003080);display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:700;font-family:'Sora',sans-serif;color:white;margin:0 auto 16px;overflow:hidden;border:2px solid rgba(0,149,255,0.4);box-shadow:0 0 20px var(--accent-glow);}
+  </style>
+  </head>
+<body>
+<div class="stars" id="stars"></div>
+<div id="login-screen">
+  <div class="glow-ring"></div>
+  <div class="galaxy-logo">🌌</div>
+  <div class="brand-name">Astrea Data</div>
+  <div class="brand-sub">Tu universo de archivos</div>
+  <div class="login-card">
+    <div class="login-title">Bienvenida ✨</div>
+    <div class="login-sub">Inicia sesión con tu cuenta de Google para acceder a tu espacio personal</div>
+    <button class="google-btn" onclick="signIn()">
+      <svg width="20" height="20" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.611,20.083H42V20H24v8h11.303c-1.649,4.657-6.08,8-11.303,8c-6.627,0-12-5.373-12-12c0-6.627,5.373-12,12-12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C12.955,4,4,12.955,4,24c0,11.045,8.955,20,20,20c11.045,0,20-8.955,20-20C44,22.659,43.862,21.35,43.611,20.083z"/><path fill="#FF3D00" d="M6.306,14.691l6.571,4.819C14.655,15.108,18.961,12,24,12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C16.318,4,9.656,8.337,6.306,14.691z"/><path fill="#4CAF50" d="M24,44c5.166,0,9.86-1.977,13.409-5.192l-6.19-5.238C29.211,35.091,26.715,36,24,36c-5.202,0-9.619-3.317-11.283-7.946l-6.522,5.025C9.505,39.556,16.227,44,24,44z"/><path fill="#1976D2" d="M43.611,20.083H42V20H24v8h11.303c-0.792,2.237-2.231,4.166-4.087,5.571c0.001-0.001,0.002-0.001,0.003-0.002l6.19,5.238C36.971,39.205,44,34,44,24C44,22.659,43.862,21.35,43.611,20.083z"/></svg>
+      Continuar con Google
+    </button>
+    <p class="privacy-note">🔒 Solo tú tendrás acceso a tus archivos.<br>Guardados de forma segura en tu Google Drive.</p>
+  </div>
+</div>
+<div id="app-screen">
+  <div class="top-bar">
+    <div class="app-title">🌌 <span class="astrea">Astrea</span> <span class="data">Data</span></div>
+    <div class="avatar" id="user-avatar">?</div>
+  </div>
+  <div class="tab-content active" id="tab-home">
+    <div class="storage-card">
+      <div class="storage-header">
+        <span class="storage-label">Tu universo</span>
+        <span class="storage-amount" id="storage-text">Cargando...</span>
+      </div>
+      <div class="storage-bar"><div class="storage-fill" id="storage-fill" style="width:0%"></div></div>
+      <div class="storage-types">
+        <div class="stype"><div class="stype-dot" style="background:var(--accent-l)"></div><span id="used-text">Calculando...</span></div>
+      </div>
+    </div>
+    <div class="section-title">Mis colecciones</div>
+    <div class="quick-actions">
+      <button class="qa-btn" onclick="showTab('tab-files','nav-files');filterFiles('image')">
+        <div class="qa-icon" style="background:rgba(0,149,255,0.15)">📷</div>
+        <div><div>Fotos</div><div style="font-size:10px;color:var(--hint)" id="count-photos">0 archivos</div></div>
+      </button>
+      <button class="qa-btn" onclick="showTab('tab-files','nav-files');filterFiles('document')">
+        <div class="qa-icon" style="background:rgba(0,100,200,0.2)">📄</div>
+        <div><div>Documentos</div><div style="font-size:10px;color:var(--hint)" id="count-docs">0 archivos</div></div>
+      </button>
+      <button class="qa-btn" onclick="showTab('tab-files','nav-files');filterFiles('audio')">
+        <div class="qa-icon" style="background:rgba(0,60,150,0.2)">🎵</div>
+        <div><div>Música</div><div style="font-size:10px;color:var(--hint)" id="count-music">0 archivos</div></div>
+      </button>
+      <button class="qa-btn" onclick="showTab('tab-files','nav-files');filterFiles('all')">
+        <div class="qa-icon" style="background:rgba(0,149,255,0.1)">🌌</div>
+        <div><div>Todo</div><div style="font-size:10px;color:var(--hint)" id="count-all">0 archivos</div></div>
+      </button>
+    </div>
+    <div class="section-title">Subir al universo</div>
+    <div class="upload-zone">
+      <input type="file" id="file-input" multiple onchange="handleFiles(this.files)">
+      <div class="upload-icon">🌌</div>
+      <div class="upload-text">Toca para subir</div>
+      <div class="upload-sub">Fotos, videos, documentos, música y más</div>
+    </div>
+    <div class="upload-progress" id="upload-progress">
+      <div style="display:flex;justify-content:space-between;font-size:12px;">
+        <span id="progress-name">Subiendo al universo...</span>
+        <span id="progress-pct">0%</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+    </div>
+  </div>
+  <div class="tab-content" id="tab-files">
+    <div class="search-bar">
+      🔍 <input type="text" placeholder="Buscar en tu universo..." id="search-input" oninput="searchFiles(this.value)">
+    </div>
+    <div class="section-title">Mis archivos</div>
+    <div class="files-list" id="files-list">
+      <div class="loading">✨ Cargando tu universo...</div>
+    </div>
+  </div>
+  <div class="tab-content" id="tab-profile">
+    <div style="text-align:center;padding:32px 20px 16px;">
+      <div class="profile-pic" id="profile-avatar"></div>
+      <div id="profile-name" style="font-family:'Sora',sans-serif;font-size:20px;font-weight:600;">...</div>
+      <div id="profile-email" style="font-size:13px;color:var(--muted);margin-top:4px;">...</div>
+    </div>
+    <div class="storage-card">
+      <div class="storage-header">
+        <span class="storage-label">Almacenamiento</span>
+        <span class="storage-amount" id="profile-storage">...</span>
+      </div>
+      <div class="storage-bar"><div class="storage-fill" id="profile-fill" style="width:0%"></div></div>
+    </div>
+    <button class="logout-btn" onclick="signOut()">Cerrar sesión</button>
+  </div>
+  <div class="bottom-nav">
+    <div class="nav-item active" id="nav-home" onclick="showTab('tab-home','nav-home')">
+      <span class="nav-icon">🏠</span>Inicio
+    </div>
+    <div class="nav-item" id="nav-files" onclick="showTab('tab-files','nav-files');loadFiles()">
+      <span class="nav-icon">🌌</span>Archivos
+    </div>
+    <div class="nav-item" id="nav-profile" onclick="showTab('tab-profile','nav-profile')">
+      <span class="nav-icon">👤</span>Perfil
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const starsEl=document.getElementById('stars');
+for(let i=0;i<80;i++){const s=document.createElement('div');s.className='star';const size=Math.random()*2.5+0.5;s.style.cssText=`width:${size}px;height:${size}px;top:${Math.random()*100}%;left:${Math.random()*100}%;--d:${2+Math.random()*4}s;--delay:${Math.random()*4}s;opacity:${Math.random()*0.6+0.2}`;starsEl.appendChild(s);}
+const CLIENT_ID='128931896363-okqbj3m0ark2dcraqnblrc523uobv23d.apps.googleusercontent.com';
+const SCOPES='https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/drive.metadata.readonly https://www.googleapis.com/auth/userinfo.profile https://www.googleapis.com/auth/userinfo.email';
+const FOLDER_NAME='Astrea Data';
+let tokenClient,accessToken,folderId,allFiles=[],currentFilter='all';
+function showToast(msg,duration=3000){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),duration);}
+function showTab(tabId,navId){document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));document.getElementById(tabId).classList.add('active');document.getElementById(navId).classList.add('active');}
+function signIn(){tokenClient=google.accounts.oauth2.initTokenClient({client_id:CLIENT_ID,scope:SCOPES,callback:async(resp)=>{if(resp.error)return showToast('❌ Error al iniciar sesión');accessToken=resp.access_token;await getUserInfo();await getOrCreateFolder();await loadStorageInfo();await loadFiles();document.getElementById('login-screen').style.display='none';document.getElementById('app-screen').style.display='flex';showToast('¡Bienvenida a tu universo! 🌌');}});tokenClient.requestAccessToken();}
+async function getUserInfo(){const r=await fetch('https://www.googleapis.com/oauth2/v2/userinfo',{headers:{Authorization:`Bearer ${accessToken}`}});const u=await r.json();const name=u.name||u.email;const initials=name.split(' ').map(n=>n[0]).join('').substring(0,2).toUpperCase();document.getElementById('user-avatar').textContent=initials;document.getElementById('profile-name').textContent=name;document.getElementById('profile-email').textContent=u.email;if(u.picture){document.getElementById('profile-avatar').innerHTML=`<img src="${u.picture}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`;document.getElementById('user-avatar').innerHTML=`<img src="${u.picture}" style="width:100%;height:100%;object-fit:cover;">`;}else{document.getElementById('profile-avatar').textContent=initials;}}
+async function getOrCreateFolder(){const q=encodeURIComponent(`name='${FOLDER_NAME}' and mimeType='application/vnd.google-apps.folder' and trashed=false`);const r=await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name)`,{headers:{Authorization:`Bearer ${accessToken}`}});const data=await r.json();if(data.files&&data.files.length>0){folderId=data.files[0].id;}else{const cr=await fetch('https://www.googleapis.com/drive/v3/files',{method:'POST',headers:{Authorization:`Bearer ${accessToken}`,'Content-Type':'application/json'},body:JSON.stringify({name:FOLDER_NAME,mimeType:'application/vnd.google-apps.folder'})});const cf=await cr.json();folderId=cf.id;}}
+async function loadStorageInfo(){const r=await fetch('https://www.googleapis.com/drive/v3/about?fields=storageQuota',{headers:{Authorization:`Bearer ${accessToken}`}});const d=await r.json();if(d.storageQuota){const used=parseInt(d.storageQuota.usage||0);const total=parseInt(d.storageQuota.limit||16106127360);const pct=Math.round(used/total*100);const usedGB=(used/1073741824).toFixed(2);const totalGB=(total/1073741824).toFixed(0);document.getElementById('storage-text').textContent=`${usedGB} GB de ${totalGB} GB`;document.getElementById('used-text').textContent=`Usado: ${usedGB} GB`;document.getElementById('storage-fill').style.width=`${pct}%`;document.getElementById('profile-storage').textContent=`${usedGB} GB / ${totalGB} GB`;document.getElementById('profile-fill').style.width=`${pct}%`;}}
+async function loadFiles(){if(!folderId)return;document.getElementById('files-list').innerHTML='<div class="loading">✨ Cargando tu universo...</div>';const q=encodeURIComponent(`'${folderId}' in parents and trashed=false`);const r=await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name,size,mimeType,modifiedTime,webViewLink,webContentLink)&orderBy=modifiedTime desc&pageSize=100`,{headers:{Authorization:`Bearer ${accessToken}`}});const d=await r.json();allFiles=d.files||[];updateCounts();renderFiles(allFiles);}
+function updateCounts(){const photos=allFiles.filter(f=>f.mimeType&&f.mimeType.startsWith('image/')).length;const docs=allFiles.filter(f=>f.mimeType&&(f.mimeType.includes('pdf')||f.mimeType.includes('document')||f.mimeType.includes('sheet')||f.mimeType.includes('presentation'))).length;const music=allFiles.filter(f=>f.mimeType&&f.mimeType.startsWith('audio/')).length;document.getElementById('count-photos').textContent=`${photos} archivos`;document.getElementById('count-docs').textContent=`${docs} archivos`;document.getElementById('count-music').textContent=`${music} archivos`;document.getElementById('count-all').textContent=`${allFiles.length} archivos`;}
+function filterFiles(type){currentFilter=type;let filtered=allFiles;if(type==='image')filtered=allFiles.filter(f=>f.mimeType&&f.mimeType.startsWith('image/'));else if(type==='document')filtered=allFiles.filter(f=>f.mimeType&&(f.mimeType.includes('pdf')||f.mimeType.includes('document')||f.mimeType.includes('sheet')||f.mimeType.includes('presentation')));else if(type==='audio')filtered=allFiles.filter(f=>f.mimeType&&f.mimeType.startsWith('audio/'));renderFiles(filtered);}
+function searchFiles(q){const filtered=allFiles.filter(f=>f.name.toLowerCase().includes(q.toLowerCase()));renderFiles(filtered);}
+function getFileIcon(mime){if(!mime)return'📄';if(mime.startsWith('image/'))return'🖼️';if(mime.startsWith('video/'))return'🎬';if(mime.startsWith('audio/'))return'🎵';if(mime.includes('pdf'))return'📋';if(mime.includes('sheet')||mime.includes('excel'))return'📊';if(mime.includes('document')||mime.includes('word'))return'📝';if(mime.includes('presentation')||mime.includes('powerpoint'))return'📑';if(mime.includes('folder'))return'📁';if(mime.includes('zip')||mime.includes('rar'))return'🗜️';return'📄';}
+function getFileColor(mime){if(!mime)return'rgba(0,80,160,0.15)';if(mime.startsWith('image/'))return'rgba(0,149,255,0.15)';if(mime.startsWith('video/'))return'rgba(0,100,200,0.15)';if(mime.startsWith('audio/'))return'rgba(0,60,150,0.15)';if(mime.includes('pdf'))return'rgba(0,149,255,0.12)';if(mime.includes('sheet'))return'rgba(0,100,180,0.15)';if(mime.includes('document'))return'rgba(0,80,160,0.15)';return'rgba(0,149,255,0.1)';}
+function formatSize(bytes){if(!bytes)return'';const b=parseInt(bytes);if(b<1024)return b+' B';if(b<1048576)return(b/1024).toFixed(1)+' KB';if(b<1073741824)return(b/1048576).toFixed(1)+' MB';return(b/1073741824).toFixed(2)+' GB';}
+function formatDate(iso){if(!iso)return'';const d=new Date(iso);const now=new Date();const diff=now-d;if(diff<86400000)return'Hoy';if(diff<172800000)return'Ayer';return d.toLocaleDateString('es-PE',{day:'numeric',month:'short'});}
+function renderFiles(files){const list=document.getElementById('files-list');if(!files||files.length===0){list.innerHTML='<div class="empty-state"><div class="empty-icon">🌌</div><div class="empty-text">Tu universo está vacío.<br>¡Sube tu primer archivo!</div></div>';return;}list.innerHTML=files.map(f=>`<div class="file-item" onclick="openFile('${f.webViewLink||f.webContentLink||''}')"><div class="file-icon-box" style="background:${getFileColor(f.mimeType)}">${getFileIcon(f.mimeType)}</div><div class="file-details"><div class="file-name">${f.name}</div><div class="file-meta">${formatSize(f.size)}${f.size?' · ':''}${formatDate(f.modifiedTime)}</div></div><div class="file-action" onclick="event.stopPropagation();downloadFile('${f.id}','${f.name}')">⬇️</div></div>`).join('');}
+function openFile(url){if(url)window.open(url,'_blank');}
+async function downloadFile(fileId,name){showToast(`⬇️ Descargando ${name}...`);const r=await fetch(`https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`,{headers:{Authorization:`Bearer ${accessToken}`}});const blob=await r.blob();const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();}
+async function handleFiles(files){if(!files||files.length===0)return;const progressDiv=document.getElementById('upload-progress');const progressFill=document.getElementById('progress-fill');const progressName=document.getElementById('progress-name');const progressPct=document.getElementById('progress-pct');progressDiv.style.display='block';for(let i=0;i<files.length;i++){const file=files[i];progressName.textContent=`Subiendo: ${file.name}`;progressPct.textContent=`${i+1}/${files.length}`;progressFill.style.width='10%';try{const meta={name:file.name,parents:[folderId]};const form=new FormData();form.append('metadata',new Blob([JSON.stringify(meta)],{type:'application/json'}));form.append('file',file);progressFill.style.width='50%';const r=await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart',{method:'POST',headers:{Authorization:`Bearer ${accessToken}`},body:form});if(r.ok){progressFill.style.width='100%';showToast(`✅ ${file.name} guardado en tu universo`);}else showToast(`❌ Error subiendo ${file.name}`);}catch(e){showToast(`❌ Error: ${e.message}`);}}setTimeout(()=>{progressDiv.style.display='none';progressFill.style.width='0%';},1500);await loadFiles();await loadStorageInfo();document.getElementById('file-input').value='';}
+function signOut(){google.accounts.oauth2.revoke(accessToken,()=>{accessToken=null;folderId=null;allFiles=[];document.getElementById('app-screen').style.display='none';document.getElementById('login-screen').style.display='flex';showToast('Sesión cerrada 👋');});}
+</script>
+</body>
+</html>
